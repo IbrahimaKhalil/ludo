@@ -134,7 +134,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
     <article><svg id="r2" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Jaap</h3><p>Tombe sur un pion adverse et il devient ton prisonnier. Son propriétaire doit dépenser un 6 pour le libérer, puis un autre 6 pour le ressortir. Avec un seul 6, s'il lui reste un pion à sortir, il ne peut pas libérer.</p></article>
     <article><svg id="r3" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Lokati</h3><p>Même chez toi, tu n'es pas à l'abri : on peut t'attraper sur ta case de départ et jusque dans ton couloir. On y entre seulement s'il y a quelqu'un à chasser. Pour repartir, l'intrus a besoin d'un 6 à chaque fois : un 6 le fait reculer d'une seule case, jusqu'à la porte. En attendant, tu peux l'attraper à ton tour.</p></article>
     <article><svg id="r4" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Wiri</h3><p>Arrivé devant ta porte, tu peux refuser de rentrer et refaire un tour complet pour chasser.</p></article>
-    <article><svg id="r5" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Les étoiles</h3><p>Les 4 cases étoile restent des abris : personne n'y est attrapé, et plusieurs couleurs peuvent s'y poser. Un pion seul partout ailleurs peut se faire prendre.</p></article>
+    <article><svg id="r5" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Pas d'abri</h3><p>Aucune case ne protège. Un pion seul peut se faire prendre partout sur le parcours. Pour le protéger, mets-en un deuxième de la même couleur sur sa case : c'est le barrage.</p></article>
     <article><svg id="r6" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Le barrage</h3><p>Deux pions ou plus de la même couleur sur une case ferment le passage. Les autres couleurs ne peuvent ni passer, ni s'y poser, ni les attraper, jusqu'à ce qu'il ne reste qu'un pion. Tes propres pions passent.</p></article>
   </section>
 <p><a href="https://ibrahimakhalil.github.io/ludo-confidentialite/" style="display:inline-block;padding:12px 0;color:inherit">Confidentialité</a></p>
@@ -197,7 +197,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
 /*ENGINE-START : règles pures, sans affichage*/
 // Couleurs : 0 rouge, 1 vert, 2 jaune, 3 bleu. Pion : {st:'base'|'jail'|'t'|'l'|'h', n, o, by}
 // t = piste (n: 0-51), l = couloir de la couleur o (n: 0-4), jail = prisonnier de by, h = maison
-const START=[0,13,26,39], GATE=[50,11,24,37], STAR=[8,21,34,47];
+const START=[0,13,26,39], GATE=[50,11,24,37];
 const newGame=(players,opt={})=>({players,pawns:[0,1,2,3].map(c=>players.some(p=>p.c===c)?[0,1,2,3].map(()=>({st:'base'})):[]),
   turn:0,phase:'roll',dice:[],streak:0,bonus:false,rank:[],opt:{homeBonus:true,level:1,...opt}});
 const cur=s=>s.players[s.turn].c;
@@ -233,7 +233,7 @@ function movesFor(s,v){
   s.pawns[c].forEach((p,i)=>routes(s,c,p,v).forEach(path=>{
     if(path.some(q=>shut(s,c,q)))return;
     const to=path[path.length-1];
-    const caps=to.st==='t'&&STAR.includes(to.n)?[]:foesAt(s,c,to);
+    const caps=foesAt(s,c,to);
     out.push({c,i,v,path,to,caps,from:p.st});
   }));
   return out;
@@ -295,14 +295,13 @@ function worth(s,c,p){
     }));
   }else{
     v=(p.n-START[c]+52)%52;if(v===51)v=-1;
-    if(STAR.includes(p.n))v+=6;
-    else s.pawns.forEach((ps,k)=>k!==c&&ps.forEach(q=>{
+    s.pawns.forEach((ps,k)=>k!==c&&ps.forEach(q=>{
       const d=q.st==='t'?(p.n-q.n+52)%52:0;
       if(d>0&&d<=12)risk+=d<=6?.3:.12;
       if(q.st==='base'&&START[k]===p.n)risk+=.3;
     }));
     s.pawns.forEach((ps,k)=>k!==c&&ps.forEach(q=>{
-      const d=q.st==='t'&&!STAR.includes(q.n)&&!wall(s,k,q)?(q.n-p.n+52)%52:0;
+      const d=q.st==='t'&&!wall(s,k,q)?(q.n-p.n+52)%52:0;
       if(d>0&&d<=6)v+=2;
     }));
   }
@@ -437,7 +436,7 @@ function drawBoard(){
     for(let i=0;i<4;i++){const [x,y]=nest(i);h+=`<circle cx="${X+x}" cy="${Y+y}" r="${drawn()?18:21}" fill="#fffdf6" fill-opacity="${shot(c)?.3:1}" stroke="${COL[c]}" stroke-width="3.500"/><circle cx="${X+x}" cy="${Y+y}" r="${drawn()?16:19}" fill="${COL[c]}" fill-opacity=".28"/>`}
     h+=`<rect x="${X+24}" y="${Y+174}" width="192" height="50" rx="8" fill="#1c1a17" fill-opacity=".72"/><text id="jl${c}" x="${X+120}" y="${Y+204}" text-anchor="middle" font-size="15" fill="#fff" font-family="Hanken Grotesk,sans-serif">Prison vide</text>`;
   });
-  TRACK.forEach(([x,y],n)=>{h+=cell(x,y,START.includes(n)?COL[START.indexOf(n)]:'#fffdf6',tree?(START.includes(n)?.7:.16):1);if(STAR.includes(n))h+=star(x*U+20,y*U+20,16)});
+  TRACK.forEach(([x,y],n)=>{h+=cell(x,y,START.includes(n)?COL[START.indexOf(n)]:'#fffdf6',tree?(START.includes(n)?.7:.16):1);});
   LANE.forEach((f,c)=>{for(let n=0;n<5;n++)h+=cell(...f(n),COL[c],tree?.58:1)});
   // flèches devant chaque porte
   [[0,7,0],[7,0,90],[14,7,180],[7,14,270]].forEach(([x,y,a],c)=>h+=`<path transform="translate(${x*U+20} ${y*U+20}) rotate(${a})" d="M-12-4H2V-11L14 0 2 11V4H-12Z" fill="${COL[c]}" stroke="#1c1a17" stroke-width="1.4"/>`);
@@ -924,7 +923,7 @@ $('look').onclick=()=>$('over').close();
   $('r3').innerHTML=row([W,COL[1],COL[1],COL[1],COL[1]],at(0,1)+at(1,3));
   $('r4').innerHTML=row([W,W,W,W,W],at(2,1)+'<path d="M90 27H164V16L184 27 164 38V27" fill="var(--c2)" stroke="#1c1a17" stroke-width="3" stroke-linejoin="round"/>');
   $('r6').innerHTML=row([W,W,W,W,W],at(1,1.82)+at(1,2.18)+at(3,0));
-  $('r5').innerHTML=row([W,W,W,W,W],star(100,27,17)+at(3,2,.6)+at(0,0));
+  $('r5').innerHTML=row([W,W,W,W,W],at(0,0)+at(3,3));
 }
 const redraw=()=>{drawBoard();makePawns();render()};
 const keepShots=()=>{try{localStorage.setItem('ludo-photos',JSON.stringify(shots));return true}catch{$('pmsg').textContent='Plus assez de place pour garder les photos : elles partiront à la fermeture.';return false}};
