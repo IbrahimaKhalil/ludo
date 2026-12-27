@@ -56,8 +56,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 #rules svg{display:block;width:100%;max-width:300px;height:auto}
 dialog{border:0;border-radius:18px;padding:22px;width:min(520px,calc(100vw - 24px));background:light-dark(#fffdf6,#2c0d0b);color:var(--ink)}
 dialog::backdrop{background:#000a}dialog h2{font-size:32px;margin-bottom:14px}
-.seat{display:grid;grid-template-columns:24px minmax(0,1fr) 138px;gap:10px;align-items:center;margin-bottom:10px}
-.seat b{width:24px;height:24px;border-radius:50%}.seat.off input{opacity:.4}
+.seat{display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:8px 10px;align-items:center;margin-bottom:16px}.sws{display:flex;gap:10px}.seat .sws{grid-column:1/-1}
+.sw{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--s);color:#fff;font-size:22px;line-height:1;box-shadow:none}.sw[aria-pressed=true]{box-shadow:0 0 0 3px light-dark(#fffdf6,#2c0d0b),0 0 0 6px var(--ink)}.sw:disabled{opacity:.2}#mycol{margin:14px 0}#places b{width:18px;height:18px;border-radius:50%;margin-right:10px;flex:none}.seat.off input{opacity:.4}
 input[type=text],select{width:100%;min-height:44px;border:2px solid light-dark(#1c1a1766,#fff1d666);border-radius:10px;padding:6px 10px;background:transparent;font-size:16px}
 option{color:#1c1a17;background:#fff}
 .opt{display:flex;gap:10px;align-items:center;min-height:44px}.opt input{width:22px;height:22px;flex:none;accent-color:var(--red)}
@@ -85,7 +85,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
 #songs{list-style:none;margin:0;padding:0}#songs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:4px 0;border-top:1px solid light-dark(#1c1a1733,#fff1d633);line-height:1.3}
 #dz{position:sticky;top:0;z-index:1;margin:8px 0}#dz iframe{display:block;width:100%;height:150px;border:0;border-radius:10px}#songs b{display:block}#songs .go{padding:8px 14px}#songs a{color:inherit;font-weight:600;min-height:44px;display:grid;place-items:center}
 #err,#netmsg{color:light-dark(#b01308,#ffb3a8);margin:6px 0 0;font-weight:600}
-#podium{font-size:20px;padding-left:1.4em}#podium li:first-child{font:400 30px/1.3 "Lilita One",Impact,sans-serif}
+#podium{list-style:none;margin:0 0 16px;padding:0}#podium li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid light-dark(#1c1a1733,#fff1d633)}#podium li:first-child{border:0}#podium i{flex:none;width:44px;font:400 30px/1 "Lilita One",Impact,sans-serif;text-align:center}#podium div{min-width:0}#podium b{display:block;font:400 22px/1.25 "Lilita One",Impact,sans-serif;overflow-wrap:anywhere}#podium li:first-child b{font-size:30px}#podium p{margin:2px 0 0}
 @media(min-width:860px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
 @media(max-width:420px){header button{padding:6px 10px;font-size:15px}h1{width:100%}}
 @media(prefers-reduced-motion:reduce){*,.pawn.fly{animation:none!important;transition:none!important}}
@@ -168,6 +168,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
   <textarea id="invtxt" readonly rows="3" aria-label="Texte de l'invitation" hidden></textarea>
   <p id="lrules"></p>
   <ul id="places"></ul>
+  <div id="mycol"><p class="note">Ta couleur</p><div id="hue"></div></div>
   <p id="lmsg" aria-live="polite"></p>
   <div class="end"><button class="no2" id="quit">Quitter</button><button class="go" id="begin">Commencer</button></div>
 </div>
@@ -192,7 +193,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
   <ul id="songs"></ul>
   <div class="end"><button class="no2" id="mclose">Fermer</button></div>
 </dialog>
-<dialog id="over"><h2>Partie finie</h2><ol id="podium"></ol><p id="overmsg"></p><div class="end"><button class="no2" id="look">Voir le plateau</button><button class="go" id="again">Rejouer</button></div></dialog>
+<dialog id="over"><h2>Classement</h2><ol id="podium"></ol><p id="overmsg"></p><div class="end"><button class="no2" id="look">Voir le plateau</button><button class="go" id="again">Rejouer</button></div></dialog>
 
 <script>
 /*ENGINE-START : règles pures, sans affichage*/
@@ -508,6 +509,9 @@ function render(){
   if(!busy)$('status').textContent=status(ms);
 }
 const des=()=>on(S,'two')?'les dés':'le dé', six3=()=>on(S,'two')?'troisième double 6':'troisième 6';
+// Mot de la fin : les deux premiers sont félicités, le 3e est taquiné, et le dernier encore plus
+const INK=['light-dark(#b3190f,#ff8a7a)','light-dark(#0b6b33,#6fd89b)','light-dark(#7d5a00,#ffc91f)','light-dark(#0f49b5,#9dbdff)'];
+const finale=(i,n)=>i===0?'Félicitations, tu as gagné ! 🏆🎉👏':i===n-1?'Ndaré kouss kouss touss khamoko 😂🤣😂':i===1?'Félicitations, bien joué ! 🎉👏':'Soréwo ndaré bi deh, gorgorloul 😂😅';
 function status(ms){
   if(S.phase==='over')return `${name(S.rank[0])} gagne la partie !`;
   const n=name(cur(S));
@@ -572,7 +576,7 @@ async function next(){
   if(net){if(net.st!=='play')return;if(net.q.length)return pump()}
   if(S.phase==='over'){
     if(turnKey!=='over'){turnKey='over';sfx('win')}
-    $('podium').innerHTML=S.rank.map(c=>`<li>${esc(name(c))}</li>`).join('');$('again').hidden=!!net&&!net.lead;$('again').textContent=net?'Retour au salon':'Rejouer';$('overmsg').textContent=net&&!net.lead?'Le chef du salon peut relancer une partie.':'';if(!$('over').open&&!$('setup').open)$('over').showModal();return;
+    $('podium').innerHTML=S.rank.map((c,i,l)=>`<li><i>${['🥇','🥈','🥉'][i]??i+1+'e'}</i><div><b style="color:${INK[c]}">${esc(name(c))}</b><p>${finale(i,l.length)}</p></div></li>`).join('');$('again').hidden=!!net&&!net.lead;$('again').textContent=net?'Retour au salon':'Rejouer';$('overmsg').textContent=net&&!net.lead?'Le chef du salon peut relancer une partie.':'';if(!$('over').open&&!$('setup').open)$('over').showModal();return;
   }
   const g=gen,tk=mine()?S.turn+S.phase:'';
   if(tk&&S.phase==='roll'&&!turnKey&&(net||S.players.some(p=>p.ai)))sfx('turn');
@@ -678,9 +682,22 @@ $('rlist').onchange=e=>{const k=e.target.dataset.r;off=known(e.target.checked?of
 const PLACES={2:[3,1],3:[3,0,1],4:[3,0,1,2]};
 const nb=()=>+document.querySelector('[name=nb]:checked').value;
 function seats(){
-  const old=store.get('ludo-noms')??[];
-  $('seats').innerHTML=PLACES[nb()].map((c,i)=>`<div class="seat"><b style="background:${COL[c]}"></b><input type="text" id="n${c}" maxlength="14" aria-label="Nom, ${NOM[c]}" value="${esc(old[c]?.name??NOM[c])}"><select id="k${c}" aria-label="Joueur ${NOM[c]}"><option value="me">Personne</option><option value="ai"${old[c]?.ai?' selected':''}>Ordinateur</option></select></div>`).join('');
+  const old=store.get('ludo-noms')??[],l=store.get('ludo-couleurs')?.[nb()];
+  drawSeats((Array.isArray(l)&&new Set(l.filter(c=>NOM[c])).size===nb()?l:PLACES[nb()]).map(c=>({c,name:old[c]?.name??NOM[c],ai:!!old[c]?.ai})));
 }
+const swatches=(c,no=[])=>`<div class="sws" role="group" aria-label="Couleur">${NOM.map((t,i)=>`<button type="button" class="sw" data-c="${i}" style="--s:${COL[i]}" aria-label="${t}" aria-pressed="${i===c}"${no.includes(i)?' disabled':''}>${i===c?'✓':''}</button>`).join('')}</div>`;
+function drawSeats(l){
+  $('seats').innerHTML=l.map((p,i)=>`<div class="seat" data-c="${p.c}"><input type="text" maxlength="14" aria-label="Nom du joueur ${i+1}" value="${esc(p.name)}"><select aria-label="Joueur ${i+1}"><option value="me">Personne</option><option value="ai"${p.ai?' selected':''}>Ordinateur</option></select>${swatches(p.c)}</div>`).join('');
+}
+const readSeats=()=>[...$('seats').children].map(e=>({c:+e.dataset.c,name:e.querySelector('input').value.trim()||NOM[e.dataset.c],ai:e.querySelector('select').value==='ai'}));
+$('seats').onclick=e=>{ // une couleur déjà prise s'échange avec l'autre joueur
+  const b=e.target.closest('.sw');if(!b)return;
+  const l=readSeats(),i=[...$('seats').children].indexOf(b.closest('.seat')),c=+b.dataset.c,a=l[i].c,o=l.find(p=>p.c===c);
+  const dye=(p,c)=>{if(p.name===NOM[p.c])p.name=NOM[c];p.c=c};
+  if(o)dye(o,a);dye(l[i],c);
+  store.set('ludo-couleurs',{...store.get('ludo-couleurs'),[l.length]:l.map(p=>p.c)});
+  drawSeats(l);$('seats').children[i].querySelector(`[data-c="${c}"].sw`).focus();
+};
 function view(){const n=$('mnet').checked;$('online').hidden=!n;$('form').hidden=n}
 function openSetup(){
   $('menu').hidden=false;$('lobby').hidden=true;$('netmsg').textContent=netState;
@@ -694,7 +711,7 @@ $('setup').oncancel=e=>{if(!$('lobby').hidden)e.preventDefault()};
 $('setup').onclose=()=>{if(!busy&&!mine()&&S.phase!=='over')next()};
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const ps=PLACES[nb()].map(c=>({c,name:$('n'+c).value.trim()||NOM[c],ai:$('k'+c).value==='ai'})).sort((a,b)=>a.c-b.c),keep=[];
+  const ps=readSeats().sort((a,b)=>a.c-b.c),keep=[];
   ps.forEach(p=>keep[p.c]=p);store.set('ludo-noms',keep);
   leave();jingle();start(ps,{level:+$('level').value,...rules()});$('setup').close();
 };
@@ -736,7 +753,7 @@ function ask(e){ // un coup demandé par le joueur de cet écran
 function push(g=S){
   if(!net?.room)return;
   const n=net,play=n.st==='play';
-  n.room.presence({id:n.id,name:n.name,lead:n.lead?n.term:null,...(n.lead?{max:n.max,ru:n.ru,st:n.st,seats:n.seats,gid:n.gid,V:n.V,ev:n.ev,g:play?g:null}:{max:null,ru:null,st:null,seats:null,gid:null,V:null,ev:null,g:null})}).catch(()=>{});
+  n.room.presence({id:n.id,name:n.name,col:n.col??null,lead:n.lead?n.term:null,...(n.lead?{max:n.max,ru:n.ru,st:n.st,seats:n.seats,gid:n.gid,V:n.V,ev:n.ev,g:play?g:null}:{max:null,ru:null,st:null,seats:null,gid:null,V:null,ev:null,g:null})}).catch(()=>{});
   base?.presence({salon:n.lead&&!play?{code:n.code,name:n.name,n:n.seats.length,max:n.max}:null}).catch(()=>{});
   saveNet();
 }
@@ -747,7 +764,7 @@ async function enter(code,o){
   leave();
   $('netmsg').textContent='Connexion au salon…';
   let room;try{room=await base.join('ludo-'+code.toLowerCase())}catch{$('netmsg').textContent='Le salon ne répond pas. Réessaie dans un instant.';return}
-  net={code,room,id:rnd(10),term:0,lead:false,max:4,st:'lobby',seats:[],gid:'',V:0,ev:null,q:[],peers:[],since:Date.now(),gone:{},bye:{},last:0,...o};
+  net={code,room,id:rnd(10),term:0,lead:false,max:4,st:'lobby',seats:[],gid:'',V:0,ev:null,q:[],peers:[],since:Date.now(),gone:{},bye:{},last:0,col:store.get('ludo-couleur'),...o};
   unguest();gen++;busy=false;pick=null;$('leave').hidden=false;$('new').hidden=true;$('netmsg').textContent='';
   if(net.st==='play'){if($('setup').open)jingle();$('setup').close();render()}else lobby();
   push();
@@ -797,13 +814,19 @@ function seatUp(){ // le chef tient la liste des présents
   const clean=p=>({id:p.presence.id,name:String(p.presence.name||'Joueur').slice(0,14)}),old=JSON.stringify(net.seats);
   let l=net.seats.filter(x=>here(x.id));
   net.peers.forEach(p=>{if(l.length<net.max&&!l.some(x=>x.id===p.presence.id))l.push(clean(p))});
+  l=l.map(x=>({...x})); // chacun demande sa couleur ; le premier servi la garde
+  l.forEach(x=>{const w=x.id===net.id?net.col:net.peers.find(p=>p.presence.id===x.id)?.presence.col;if([0,1,2,3].includes(w)&&!l.some(y=>y!==x&&y.c===w))x.c=w});
   net.seats=l;if(JSON.stringify(l)!==old){push();lobby()}
+}
+function hues(l){ // couleurs choisies, puis les places habituelles pour les autres
+  const used=l.map(x=>x.c).filter(c=>NOM[c]);
+  return l.map(x=>{if(NOM[x.c])return x.c;const c=[...PLACES[Math.max(2,l.length)]??[],0,1,2,3].find(c=>!used.includes(c));used.push(c);return c});
 }
 function begin(){
   const l=net.seats.filter(x=>here(x.id));if(l.length<2)return;
   net.seats=l;net.st='play';net.gid=rnd(6);net.V=0;net.ev=null;net.q=[];
   gen++;busy=false;pick=null;log=[];
-  S=newGame(l.map((x,i)=>({c:PLACES[l.length][i],name:x.name,id:x.id})).sort((a,b)=>a.c-b.c),Object.fromEntries((net.ru??[]).map(k=>[k,false])));
+  const h=hues(l);S=newGame(l.map((x,i)=>({c:h[i],name:x.name,id:x.id})).sort((a,b)=>a.c-b.c),Object.fromEntries((net.ru??[]).map(k=>[k,false])));
   S.turn=Math.floor(Math.random()*l.length);makePawns();push();$('setup').close();next();
 }
 function serve(){ // le chef répond aux demandes et passe le tour des absents
@@ -862,15 +885,17 @@ function tick(){
   if(l[0]?.id===n.id&&(n.st==='lobby'||l.length>1||S.players.every(p=>p.id===n.id||S.rank.includes(p.c)||lost(p.id)))){n.lead=true;n.term++;n.ev=null;push();n.st==='lobby'?(lobby(),seatUp()):next()}
 }
 function lobby(){
-  const n=net,l=n.seats;
+  const n=net,l=n.seats,h=hues(l),me=l.findIndex(x=>x.id===n.id);
   $('menu').hidden=true;$('lobby').hidden=false;$('big').textContent=n.code;
-  $('places').innerHTML=Array.from({length:n.max},(_,i)=>l[i]?`<li>${esc(l[i].name)}${l[i].id===n.id?' (toi)':''}</li>`:'<li class="free">Place libre</li>').join('');
+  $('places').innerHTML=Array.from({length:n.max},(_,i)=>l[i]?`<li><b style="background:${COL[h[i]]}"></b>${esc(l[i].name)}${l[i].id===n.id?' (toi)':''}</li>`:'<li class="free">Place libre</li>').join('');
+  $('mycol').hidden=me<0;if(me>=0)$('hue').innerHTML=swatches(h[me],l.filter((x,i)=>i!==me).map(x=>x.c));
   $('begin').hidden=!n.lead;$('begin').disabled=l.length<2;$('begin').textContent=l.length<2?'En attente':`Commencer à ${l.length}`;
   $('lmsg').textContent=l.length&&!l.some(x=>x.id===n.id)?'Le salon est plein. Tu pourras regarder la partie.':n.lead?l.length>=n.max?'Tout le monde est là, lance la partie !':l.length>1?'Tu peux commencer, ou attendre les autres. Seuls les joueurs connectés comptent.':'Envoie l\'invitation. Tu pourras commencer dès que vous êtes 2.':l.length?'Le chef du salon lance la partie.':'Recherche du salon…';
   $('lrules').textContent=l.length?game(known(n.ru)):'';
   const t=invite(n.code);$('wa').href='https://wa.me/?text='+encodeURIComponent(t);$('invtxt').value=t;
   if(!$('setup').open)$('setup').showModal();
 }
+$('hue').onclick=e=>{const b=e.target.closest('.sw');if(!b||!net)return;net.col=+b.dataset.c;store.set('ludo-couleur',net.col);push();if(net.lead)seatUp()};
 // Invitation : un lien qui ouvre directement le salon sur la page, ou le code seul dans l'appli
 const PAGE=window.LudoPage??'https://claude.ai/artifact/B3ktrqCNXkByijBJCmiNK6';
 const invite=c=>`Viens jouer au Ludo du quartier avec moi !\nCode du salon : ${c}\n`+(base?.codes?'Ouvre l\'appli, choisis « En ligne » et tape le code.':`${PAGE}#salon-${c.toLowerCase()}`);
