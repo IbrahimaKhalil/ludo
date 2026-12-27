@@ -74,7 +74,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
 #places{list-style:none;margin:14px 0;padding:0}#places li{display:flex;align-items:center;min-height:44px;border-top:1px solid light-dark(#1c1a1733,#fff1d633);font-weight:600}#places .free{font-weight:400;opacity:.75}
 #ropt{margin:0 0 14px}#ropt summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}#ropt small{font-weight:400;font-size:14px}#ropt .opt{padding:6px 0}#ropt .opt b,#ropt .opt small{display:block;line-height:1.3}#lrules{margin:12px 0 0}#rules #rnow{margin:0 0 20px;font-weight:600}#inv{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#inv>*{flex:1 1 180px;min-height:48px;display:grid;place-items:center;border-radius:10px;font-weight:600;text-decoration:none}
 #invtxt{width:100%;margin-top:10px;padding:8px 10px;font:16px/1.4 inherit;font-family:inherit;border:2px solid light-dark(#1c1a1766,#fff1d666);border-radius:10px;background:transparent;color:inherit;resize:none}
-.invited>:is(#nb,#mode,#ropt),.invited #rooms,.invited .line:has(#create) button{display:none}#guest{font-weight:600;margin:0 0 12px}
+.invited>:is(#nb,#nd,#mode,#ropt),.invited #rooms,.invited .line:has(#create) button{display:none}#guest{font-weight:600;margin:0 0 12px}
 #clock{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0}#clock i{flex:1;height:8px;border-radius:4px;background:linear-gradient(#ffc91f,#ffc91f) no-repeat left/var(--t,100%) 100% #fff3}
 #chat{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#chat button{min-height:44px;padding:6px 10px;font-size:16px;background:#fff2;color:inherit;box-shadow:inset 0 0 0 1px #fff6}#chat button:disabled{opacity:.45}
 [hidden]{display:none!important}
@@ -130,7 +130,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
   <p id="rnow"></p>
   <section>
     <article><svg id="r0" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Le but</h3><p>Fais entrer tes 4 pions à la maison, au centre, avant les autres. L'arrivée se fait au compte exact.</p></article>
-    <article><svg id="r1" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Les dés</h3><p>Chaque dé se joue séparément, avec le même pion ou deux pions différents. Il faut un 6 pour sortir un pion. Pour relancer, il faut un 6 sur les deux dés, ou une prise. Tu rejoues à chaque double 6, mais le troisième de suite ne compte plus.</p></article>
+    <article><svg id="r1" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Les dés</h3><p>Avant la partie, choisis un ou deux dés. Avec deux, chaque dé se joue séparément, avec le même pion ou deux pions différents. Il faut un 6 pour sortir un pion. Pour relancer, il faut un 6 sur les deux dés, ou une prise. Tu rejoues à chaque double 6, mais le troisième de suite ne compte plus. Avec un seul dé, un 6 suffit pour relancer.</p></article>
     <article><svg id="r2" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Jaap</h3><p>Tombe sur un pion adverse et il devient ton prisonnier. Son propriétaire doit dépenser un 6 pour le libérer, puis un autre 6 pour le ressortir. Avec un seul 6, s'il lui reste un pion à sortir, il ne peut pas libérer.</p></article>
     <article><svg id="r3" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Lokati</h3><p>Même chez toi, tu n'es pas à l'abri : on peut t'attraper sur ta case de départ et jusque dans ton couloir. On y entre seulement s'il y a quelqu'un à chasser. Pour repartir, l'intrus a besoin d'un 6 à chaque fois : un 6 le fait reculer d'une seule case, jusqu'à la porte. En attendant, tu peux l'attraper à ton tour.</p></article>
     <article><svg id="r4" viewBox="0 0 200 48" aria-hidden="true"></svg><h3>Wiri</h3><p>Arrivé devant ta porte, tu peux refuser de rentrer et refaire un tour complet pour chasser.</p></article>
@@ -144,6 +144,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0;mar
   <h2>Nouvelle partie</h2>
   <p id="guest" hidden></p>
   <fieldset id="nb"><legend>Combien de joueurs ?</legend><div class="seg"><label><input type="radio" name="nb" id="nb2" value="2" checked><span>2</span></label><label><input type="radio" name="nb" id="nb3" value="3"><span>3</span></label><label><input type="radio" name="nb" id="nb4" value="4"><span>4</span></label></div></fieldset>
+  <fieldset id="nd"><legend>Combien de dés ?</legend><div class="seg"><label><input type="radio" name="nd" id="nd1" value="1"><span>1 dé</span></label><label><input type="radio" name="nd" id="nd2" value="2" checked><span>2 dés</span></label></div></fieldset>
   <fieldset id="mode"><legend>Où sont les joueurs ?</legend><div class="seg"><label><input type="radio" name="mode" id="mnet" value="net" checked><span>En ligne</span></label><label><input type="radio" name="mode" id="mloc" value="loc"><span>Sur cet écran</span></label></div></fieldset>
   <details id="ropt"><summary><span>Règles de la partie</span> <small id="rsum"></small></summary><div id="rlist"></div></details>
   <div id="online">
@@ -201,7 +202,7 @@ const START=[0,13,26,39], GATE=[50,11,24,37];
 const newGame=(players,opt={})=>({players,pawns:[0,1,2,3].map(c=>players.some(p=>p.c===c)?[0,1,2,3].map(()=>({st:'base'})):[]),
   turn:0,phase:'roll',dice:[],streak:0,bonus:false,rank:[],opt:{homeBonus:true,level:1,...opt}});
 const cur=s=>s.players[s.turn].c;
-const on=(s,k)=>s.opt[k]!==false; // règles au choix : homeBonus, wall, inWall, step, lokati, wiri, jaap, exit
+const on=(s,k)=>s.opt[k]!==false; // règles au choix : two (deux dés), homeBonus, wall, inWall, step, lokati, wiri, jaap, exit
 const same=(a,b)=>a.st===b.st&&a.n===b.n&&(a.st!=='l'||a.o===b.o);
 const foesAt=(s,c,q)=>{const r=[];if(q.st==='t'||q.st==='l')s.pawns.forEach((ps,k)=>k!==c&&ps.forEach((p,i)=>same(p,q)&&r.push({c:k,i})));return r};
 // Barrage : au moins deux pions d'une même couleur sur la même case. Les autres couleurs ne peuvent ni s'y poser ni passer.
@@ -261,8 +262,9 @@ function quit(s,c){ // un joueur quitte : ses pions disparaissent, ses prisonnie
   else if(s.phase==='move')settle(s);
 }
 function roll(s,a,b){
-  s.dice=[{v:a,used:false},{v:b,used:false}];
-  const six=a===6&&b===6; // il faut un double 6 pour relancer
+  const two=on(s,'two');
+  s.dice=(two?[a,b]:[a]).map(v=>({v,used:false}));
+  const six=a===6&&(!two||b===6); // avec deux dés, il faut un double 6 pour relancer
   s.streak=six?s.streak+1:0;
   if(s.streak===3){nextTurn(s);return 'void'}
   s.bonus=six;s.phase='move';
@@ -492,25 +494,27 @@ function render(){
   $('goals').innerHTML=pick?pick.map((m,j)=>{const [x,y]=spot(m.to,m.c,m.i);return `<g class="goal" data-j="${j}"><circle cx="${x}" cy="${y-2}" r="19" fill="#fff" stroke="#1c1a17" stroke-width="4"/><circle cx="${x}" cy="${y-2}" r="9" fill="${COL[m.c]}"/></g>`}).join(''):'';
   $('choice').innerHTML=pick?pick.map((m,j)=>`<button data-j="${j}">${esc(label(m,pick))}</button>`).join('')+'<button class="no" data-j="-1">Autre pion</button>':'';
   // dés
+  $('d1').hidden=!on(S,'two');
   [0,1].forEach(k=>{
-    const d=S.dice[k],v=d?.v??6,b=$('d'+k),on={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v],ok=ms.some(m=>m.k===k);
-    b.innerHTML=Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?'on':''}"></i>`).join('');
+    const d=S.dice[k],v=d?.v??6,b=$('d'+k),dots={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v],ok=ms.some(m=>m.k===k);
+    b.innerHTML=Array.from({length:9},(_,i)=>`<i class="${dots.includes(i)?'on':''}"></i>`).join('');
     b.className='die'+(d?.used?' used':'')+(ok&&k===act?' act':'');b.disabled=!ok;b.setAttribute('aria-label',`Dé ${k+1} : ${v}${d?.used?', joué':''}`);
   });
   const can=S.phase==='roll'&&mine()&&!busy&&!sent();
-  $('roll').disabled=!can;$('roll').textContent=S.phase==='over'?'Partie finie':mine()||S.phase!=='roll'?'Lancer les dés':'Patiente';
+  $('roll').disabled=!can;$('roll').textContent=S.phase==='over'?'Partie finie':mine()||S.phase!=='roll'?'Lancer '+des():'Patiente';
   $('who').innerHTML=S.players.map(p=>{const h=S.pawns[p.c].filter(q=>q.st==='h').length,r=S.rank.indexOf(p.c);return `<li class="${p.c===c&&S.phase!=='over'?'now':''}"><b style="background:${COL[p.c]}"></b><span>${esc(p.name)}</span><small>${r>=0?(r?r+1+'e':'1er'):(net&&!here(p.id)?'absent, ':'')+h+' sur 4 à la maison'}</small></li>`}).join('');
-  const no=known(Object.keys(S.opt).filter(k=>S.opt[k]===false));$('rnow').hidden=!no.length;$('rnow').textContent='Cette partie se joue sans : '+without(no).slice(7)+'.';
+  const no=known(Object.keys(S.opt).filter(k=>S.opt[k]===false));$('rnow').hidden=!no.length;$('rnow').textContent='Cette partie : '+game(no)+'.';
   $('log').innerHTML=log.map(t=>`<li>${esc(t)}</li>`).join('');
   if(!busy)$('status').textContent=status(ms);
 }
+const des=()=>on(S,'two')?'les dés':'le dé', six3=()=>on(S,'two')?'troisième double 6':'troisième 6';
 function status(ms){
   if(S.phase==='over')return `${name(S.rank[0])} gagne la partie !`;
   const n=name(cur(S));
   if(net&&net.st!=='play')return 'Salon ouvert.';
   if(net&&!here(S.players[S.turn].id))return `${n} est absent. On attend une minute son retour, puis ses pions seront retirés.`;
   if(!mine())return `${n} joue.`;
-  if(S.phase==='roll')return S.streak||S.dice.some(d=>!d.used)?`${n}, relance les dés !`:`${n}, à toi de lancer les dés.`;
+  if(S.phase==='roll')return S.streak||S.dice.some(d=>!d.used)?`${n}, relance ${des()} !`:`${n}, à toi de lancer ${des()}.`;
   if(pick)return 'Où va ton pion ? Choisis sur le plateau ou ici.';
   return `${n}, choisis un pion pour le ${S.dice[act].v}${new Set(ms.map(m=>m.k)).size>1?', ou touche l\'autre dé.':'.'}`;
 }
@@ -551,10 +555,10 @@ async function doRoll(a,b){
   $('d0').className=$('d1').className='die spin';sfx('dice');
   await wait(450);if(g!==gen)return;
   const r=roll(S,a,b);act=0;sfx(r==='ok'?'land':'none');
-  if(r==='void')say(`${n} : troisième double 6 de suite, le lancer ne compte pas.`);
+  if(r==='void')say(`${n} : ${six3()} de suite, le lancer ne compte pas.`);
   render();
   if(r!=='ok'){
-    $('status').textContent=r==='void'?`${n} : troisième double 6 de suite. Il ne compte pas, tour suivant.`:`${n} fait ${a} et ${b} : aucun coup possible.`;
+    $('status').textContent=r==='void'?`${n} : ${six3()} de suite. Il ne compte pas, tour suivant.`:`${n} fait ${on(S,'two')?a+' et '+b:a} : aucun coup possible.`;
     await wait(1200);if(g!==gen)return;
     if(r==='none')settle(S);
   }
@@ -660,14 +664,16 @@ function start(players,opt){gen++;busy=false;pick=null;log=[];S=newGame(players,
 function resume(){gen++;busy=false;pick=null;if(S.phase==='move'&&!legal(S).length)settle(S);next()}
 // Règles au choix, cochées par défaut. off : celles que les joueurs ont enlevées
 const RULES=[['wall','Barrage','deux pions ensemble ferment le passage'],['inWall','Barrage chez un autre','un intrus peut bloquer un couloir ; la partie peut alors rester coincée'],['jaap','Jaap','un pion pris va en prison, sinon il rentre à sa base'],['exit','Sortir avant de libérer','avec un seul 6'],['lokati','Lokati','chasser dans le couloir d\'un autre'],['step','Recul de l\'intrus','une case par 6, sinon il ressort d\'un coup'],['wiri','Wiri','refaire un tour au lieu de rentrer'],['homeBonus','Relancer à la maison','quand un pion arrive']];
-const known=l=>Array.isArray(l)?RULES.map(r=>r[0]).filter(k=>l.includes(k)):[];
+const known=l=>Array.isArray(l)?['two',...RULES.map(r=>r[0])].filter(k=>l.includes(k)):[];
 let off=known(store.get('ludo-regles'));
 const rules=()=>Object.fromEntries(off.map(k=>[k,false]));
-const without=l=>l.length?'Sans : '+RULES.filter(r=>l.includes(r[0])).map(r=>r[1]).join(', '):'Toutes les règles du quartier';
+const without=l=>l.some(k=>k!=='two')?'Sans : '+RULES.filter(r=>l.includes(r[0])).map(r=>r[1]).join(', '):'Toutes les règles du quartier';
+const game=l=>(l.includes('two')?'1 dé. ':'2 dés. ')+without(l); // two enlevé : un seul dé
 function showRules(){
   $('rlist').innerHTML=RULES.map(([k,t,d])=>`<label class="opt" for="r-${k}"><input type="checkbox" id="r-${k}" data-r="${k}"${off.includes(k)?'':' checked'}${k==='inWall'&&off.includes('wall')||k==='step'&&off.includes('lokati')?' disabled':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('');
-  $('rsum').textContent=without(off);
+  $('rsum').textContent=without(off);$(off.includes('two')?'nd1':'nd2').checked=true;
 }
+$('nd').onchange=e=>{off=known(e.target.value==='1'?[...off,'two']:off.filter(x=>x!=='two'));store.set('ludo-regles',off)};
 $('rlist').onchange=e=>{const k=e.target.dataset.r;off=known(e.target.checked?off.filter(x=>x!==k):[...off,k]);store.set('ludo-regles',off);showRules();$('r-'+k).focus()};
 const PLACES={2:[3,1],3:[3,0,1],4:[3,0,1,2]};
 const nb=()=>+document.querySelector('[name=nb]:checked').value;
@@ -861,7 +867,7 @@ function lobby(){
   $('places').innerHTML=Array.from({length:n.max},(_,i)=>l[i]?`<li>${esc(l[i].name)}${l[i].id===n.id?' (toi)':''}</li>`:'<li class="free">Place libre</li>').join('');
   $('begin').hidden=!n.lead;$('begin').disabled=l.length<2;$('begin').textContent=l.length<2?'En attente':`Commencer à ${l.length}`;
   $('lmsg').textContent=l.length&&!l.some(x=>x.id===n.id)?'Le salon est plein. Tu pourras regarder la partie.':n.lead?l.length>=n.max?'Tout le monde est là, lance la partie !':l.length>1?'Tu peux commencer, ou attendre les autres. Seuls les joueurs connectés comptent.':'Envoie l\'invitation. Tu pourras commencer dès que vous êtes 2.':l.length?'Le chef du salon lance la partie.':'Recherche du salon…';
-  $('lrules').textContent=l.length?without(known(n.ru)):'';
+  $('lrules').textContent=l.length?game(known(n.ru)):'';
   const t=invite(n.code);$('wa').href='https://wa.me/?text='+encodeURIComponent(t);$('invtxt').value=t;
   if(!$('setup').open)$('setup').showModal();
 }
