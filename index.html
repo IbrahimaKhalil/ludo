@@ -391,7 +391,7 @@ let shots=[null,null,null,null,null];
 // Photos fournies à côté de la page (dossier mes-photos). Sans elles, le plateau reste uni.
 const gift=[null,null,null,null,null],GIFT=['1-rouge','2-vert','3-jaune','4-bleu','5-fond'].map(n=>`mes-photos/${n}.jpg`);
 const shot=i=>shots[i]??gift[i];
-const PHOTOS_FOURNIES=false; // false dans la version web publique
+const PHOTOS_FOURNIES=true; // false dans la version web publique
 const loadGift=()=>Promise.all((PHOTOS_FOURNIES?GIFT:[]).map((src,i)=>new Promise(ok=>{const im=new Image();im.onload=()=>{gift[i]={src,w:im.naturalWidth,h:im.naturalHeight,x:.5,y:i<4?.3:.5,z:1};ok()};im.onerror=ok;im.src=src})));
 const okShot=q=>q&&(GIFT.includes(q.src)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(q.src))&&q.w>0&&q.h>0;
 const photo=(q,W=192,H=122)=>{const k=Math.max(W/q.w,H/q.h)*(+q.z||1),w=q.w*k,h=q.h*k;return `<image href="${q.src}" x="${((W-w)*(+q.x)).toFixed(2)}" y="${((H-h)*(+q.y)).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" preserveAspectRatio="none"/>`};
